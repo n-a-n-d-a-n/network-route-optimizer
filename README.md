@@ -7,12 +7,12 @@ Built as a Computer Networks project.
 
 ## Features
 
-- **10 routing algorithms** — Dijkstra, Bellman-Ford, A\*, Floyd-Warshall, OSPF, Widest Path, BFS, DFS, Greedy Best-First, Simulated Annealing
-- **Live congestion simulation** — apply congestion to links and watch algorithms reroute in real time
-- **Packet Analyzer** — simulate realistic TCP/UDP/ICMP/DNS/TLS packet captures with per-session statistics
-- **IP Route Analyzer** — simulated ISP-grade traceroute enriched with live ASN, ping, and DNS data
-- **Health Report** — live interface stats, congestion cascade analysis, routing protocol recommendations
-- **Routing Tables** — per-router forwarding tables generated from the current topology
+- **10 routing algorithms** - Dijkstra, Bellman-Ford, A\*, Floyd-Warshall, OSPF, Widest Path, BFS, DFS, Greedy Best-First, Simulated Annealing
+- **Live congestion simulation** - apply congestion to links and watch algorithms reroute in real time
+- **Packet Analyzer** - simulate realistic TCP/UDP/ICMP/DNS/TLS packet captures with per-session statistics
+- **IP Route Analyzer** - simulated ISP-grade traceroute enriched with live ASN, ping, and DNS data
+- **Health Report** - live interface stats, congestion cascade analysis, routing protocol recommendations
+- **Routing Tables** - per-router forwarding tables generated from the current topology
 
 ---
 
