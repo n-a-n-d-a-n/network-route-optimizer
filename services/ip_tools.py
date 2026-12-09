@@ -34,7 +34,7 @@ def analyse_subnet(ip_str: str, prefix: int = None) -> dict:
     Given an IP (and optional prefix), return full subnet information.
     """
     try:
-        ip = ipaddress.ip_address(ip_str.strip())
+        ip = ipaddress.IPv4Address(ip_str.strip())
     except ValueError:
         return {"error": f"Invalid IP: {ip_str}"}
 
@@ -71,22 +71,22 @@ def analyse_subnet(ip_str: str, prefix: int = None) -> dict:
     # Subnet calculation
     use_prefix = prefix if prefix is not None else default_prefix
     subnet_info = {}
-    if use_prefix and 0 <= use_prefix <= 32:
+    if use_prefix is not None and 0 <= use_prefix <= 32:
         try:
             net = ipaddress.ip_network(f"{ip_str}/{use_prefix}", strict=False)
-            hosts = list(net.hosts())
+            offset = 1 if net.prefixlen < 31 else 0
             subnet_info = {
                 "network_address": str(net.network_address),
                 "broadcast":       str(net.broadcast_address),
                 "subnet_mask":     str(net.netmask),
                 "wildcard":        str(net.hostmask),
-                "first_host":      str(hosts[0]) if hosts else "N/A",
-                "last_host":       str(hosts[-1]) if hosts else "N/A",
+                "first_host":      str(net.network_address + offset),
+                "last_host":       str(net.broadcast_address - offset),
                 "total_hosts":     net.num_addresses,
-                "usable_hosts":    max(0, net.num_addresses - 2),
+                "usable_hosts":    net.num_addresses - 2 * offset,
                 "prefix":          use_prefix,
                 "binary_mask":     _to_binary_mask(str(net.netmask)),
-                "addressing":      "Classless (CIDR)" if prefix else "Classful",
+                "addressing":      "Classless (CIDR)" if prefix is not None else "Classful",
             }
         except Exception as e:
             subnet_info = {"error": str(e)}

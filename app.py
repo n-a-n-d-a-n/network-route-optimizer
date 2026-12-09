@@ -547,7 +547,18 @@ def api_subnet_info():
     ok, err = validate_ip(ip)
     if not ok:
         return jsonify({"error": err}), 400
-    return jsonify(analyse_subnet(ip, int(prefix) if prefix else None))
+    if prefix is not None and prefix != "":
+        if isinstance(prefix, bool) or not isinstance(prefix, (int, str)):
+            return jsonify({"error": "Prefix must be an integer from 0 to 32."}), 400
+        try:
+            prefix = int(prefix)
+        except ValueError:
+            return jsonify({"error": "Prefix must be an integer from 0 to 32."}), 400
+        if not 0 <= prefix <= 32:
+            return jsonify({"error": "Prefix must be an integer from 0 to 32."}), 400
+    else:
+        prefix = None
+    return jsonify(analyse_subnet(ip, prefix))
 
 
 @app.route("/api/congestion_cascade", methods=["POST"])
