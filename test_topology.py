@@ -53,6 +53,8 @@ def test_empty_router_name_raises(network):
 
 def test_connectivity(network):
     assert network.has_path("A", "D")
+    assert network.has_path("B", "D")
+    network.remove_link("A", "B")
     assert not network.has_path("B", "D"), "B->D disconnected after B is isolated"
 
 
