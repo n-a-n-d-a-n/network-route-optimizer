@@ -162,7 +162,7 @@ class BellmanFord:
 # ─────────────────────────────────────────────────────────────────────────────
 class AStar:
     NAME        = "A* Search"
-    DESCRIPTION = "Heuristic-guided Dijkstra. Uses hop-index distance as admissible h(n) to prune the search space and reach the goal faster."
+    DESCRIPTION = "A* uses the minimum remaining hop count multiplied by the cheapest link cost as a lower bound."
     COMPLEXITY  = "O(E log V) best-case"
 
     def compute(self, topology, src, dst):
@@ -171,9 +171,23 @@ class AStar:
         if src not in routers or dst not in routers:
             return _missing(self.NAME, self.DESCRIPTION, self.COMPLEXITY)
 
-        ridx = {r: i for i, r in enumerate(routers)}
-        di = ridx.get(dst, 0)
-        h = lambda n: abs(ridx.get(n, 0) - di) * 0.05
+        # On an undirected graph a single edge changes hop distance by
+        # at most one. This makes the bound consistent even on a zero-cost link.
+        hops = {dst: 0}
+        queue = deque([dst])
+        cheapest = float("inf")
+        while queue:
+            node = queue.popleft()
+            for link in topology.get_neighbors(node):
+                cheapest = min(cheapest, link.get_cost())
+                if link.destination not in hops:
+                    hops[link.destination] = hops[node] + 1
+                    queue.append(link.destination)
+        if src not in hops:
+            return _missing(self.NAME, self.DESCRIPTION, self.COMPLEXITY, "No path exists.")
+
+        def h(node):
+            return hops[node] * cheapest if node != dst else 0.0
 
         g = {r: float('inf') for r in routers}
         prev = {r: None for r in routers}
@@ -203,7 +217,7 @@ class AStar:
             self.NAME, path, round(g.get(dst, float('inf')), 3),
             round((time.perf_counter() - t0) * 1000, 5),
             max(0, len(path) - 1), self.DESCRIPTION, self.COMPLEXITY,
-            "Faster than Dijkstra when heuristic is tight. Used in GPS navigation and game AI."
+            "Computing the hop bound takes one breadth-first traversal. A loose bound can make Dijkstra faster."
         )
 
 
