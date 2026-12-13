@@ -1,9 +1,31 @@
 # Congestion-Aware Route Optimizer
 
-A Flask web application that simulates and visualises network routing algorithms with real-time congestion modelling, packet analysis, and live network diagnostics.
+[![Routing checks](https://github.com/n-a-n-d-a-n/network-route-optimizer/actions/workflows/routing.yml/badge.svg)](https://github.com/n-a-n-d-a-n/network-route-optimizer/actions/workflows/routing.yml)
 
-Built as a Computer Networks project.
----
+When should a router switch to a different path? This computer networks project lets you change link costs, compare ten algorithms and inspect forwarding tables in a Flask console.
+
+## Reproduce a route change
+
+The offline demo needs only Python and NetworkX. From the repository root, run
+
+```sh
+python -m pip install "networkx>=3.1"
+python -m services.reroute_demo
+```
+
+Dijkstra, A* and Bellman–Ford evaluate the same four-router graph at each step.
+
+| Stage | Route | Cost | Why it wins |
+| --- | --- | ---: | --- |
+| Baseline | A → B → D | 22 | Both links through B cost 11. The alternative costs 26. |
+| Add 10 to A–B | A → C → D | 26 | The original path now costs 32. |
+| Clear congestion | A → B → D | 22 | Both links through B return to their original costs. |
+
+Try `python -m services.reroute_demo --penalty 3`. The route through B now costs 25 and stays cheaper. At a penalty of 4, both routes tie.
+
+Each link contributes `delay + congestion + 1000 / bandwidth`. These are simulation scores. A* estimates remaining cost by multiplying the fewest possible hops by the cheapest link cost. A link can reduce the remaining hop count by at most one, so this estimate never exceeds the cost of the remaining trip.
+
+[Demo source](services/reroute_demo.py) · [Routing tests](test_reroute_demo.py) · [Architecture](docs/architecture.md)
 
 ## Features
 
@@ -16,38 +38,26 @@ Built as a Computer Networks project.
 
 ---
 
-## Requirements
+## Run the web console
 
-- Python 3.9 or higher
-- pip
+Use Python 3.12 to match the automated checks.
 
----
-
-## Installation
-
-```bash
-# 1. Clone or unzip the project
-cd cn_project_v2
-
-# 2. (Optional but recommended) create a virtual environment
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
+```sh
+git clone https://github.com/n-a-n-d-a-n/network-route-optimizer.git
+cd network-route-optimizer
+python -m venv .venv
 ```
 
----
+Activate with `source .venv/bin/activate` on Linux or macOS. On Windows PowerShell use `.\.venv\Scripts\Activate.ps1`. Then run
 
-## Running the App
-
-```bash
-python3 app.py
+```sh
+python -m pip install -r requirements.txt
+python app.py
 ```
 
-Then open your browser at: **http://localhost:5000**
+Open [localhost:5000](http://localhost:5000). For the same demo, add A–B and B–D with delay 1, A–C and C–D with delay 3 and bandwidth 100 on every link. Compute A to D, add congestion to A–B and compute again.
 
----
+The Flask console shares a topology in memory across visitors to the same process. Use a local instance for independent experiments. Packet captures and hop sequences are simulated. Optional diagnostics can use live network services. The offline demo uses neither the web server nor external lookups.
 
 ## Environment Variables
 
@@ -66,32 +76,21 @@ CN_PORT=8080 python3 app.py
 
 ---
 
-## Running Tests
+## Running tests
 
-```bash
-# Run all test files individually
-python3 test_routing.py
-python3 test_service.py
-python3 test_routing_table.py
-python3 test_congestion.py
-python3 test_topology.py
-
-# Or run with pytest (shows pass/fail per assertion)
-pip install pytest
-pytest test_*.py -v
+```sh
+python -m pip install pytest
+python -m pytest -q
 ```
 
-Run the algorithm benchmark (standalone, not part of the app):
-```bash
-python3 -m services.benchmark_service
-```
+The suite checks A* against independent NetworkX shortest paths, including disconnected routers. It also covers route recovery, symmetric congestion, forwarding tables and subnet boundaries.
 
----
+For runtime measurements on randomly generated graphs run `python -m services.benchmark_service`. Timings vary by machine and topology.
 
 ## Project Structure
 
 ```
-cn_project_v2/
+network-route-optimizer/
 ├── app.py                        # Flask application — all routes and API endpoints
 ├── requirements.txt
 ├── README.md
@@ -114,6 +113,7 @@ cn_project_v2/
 │   ├── report_service.py         # Health report generation
 │   ├── ip_tools.py               # Subnet analysis, NAT simulation, routing necessity
 │   ├── routing_analysis.py       # Protocol mapping, RIP warnings, cascade analysis
+│   ├── reroute_demo.py           # Reproducible offline congestion experiment
 │   └── benchmark_service.py     # Standalone algorithm timing benchmark (not used by app)
 │
 ├── templates/                    # Jinja2 HTML templates
@@ -132,17 +132,3 @@ cn_project_v2/
 │
 └── test_*.py                     # Test files
 ```
-
----
-
-## Quick Start (Demo Topology)
-
-1. Open the app at http://localhost:5000
-2. Under **Add Network Link**, add a few links, e.g.:
-   - Source: `A`, Destination: `B`, Delay: `2`, Bandwidth: `10`
-   - Source: `A`, Destination: `C`, Delay: `1`, Bandwidth: `20`
-   - Source: `C`, Destination: `D`, Delay: `3`, Bandwidth: `8`
-   - Source: `B`, Destination: `D`, Delay: `4`, Bandwidth: `6`
-3. Under **Compute Route**, select Source `A`, Destination `D`, click Compute
-4. Apply congestion to a link and recompute to see rerouting in action
-5. Click **Packet Analyzer** to simulate a packet capture between the route's IPs

@@ -67,7 +67,7 @@ algo.compute(topology, source, destination) -> AlgoResult
 |---|---|---|
 | Dijkstra | Min-heap, greedy | ✅ Yes |
 | Bellman-Ford | Edge relaxation (V-1 passes) | ✅ Yes |
-| A\* Search | Dijkstra + hop-index heuristic | ✅ Yes (admissible h) |
+| A\* Search | Minimum hops × cheapest link cost | ✅ Yes (admissible h) |
 | Floyd-Warshall | All-pairs DP | ✅ Yes |
 | OSPF (Delay-Metric) | Dijkstra with ref\_bw/iface\_bw cost | ✅ Yes |
 | Widest Path | Max-min bandwidth (modified Dijkstra) | ✅ For BW |

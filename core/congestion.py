@@ -20,7 +20,12 @@ class CongestionSimulator:
         max_increase = max(0.0, float(max_increase))
         for router in self.topology.get_routers():
             for link in self.topology.get_neighbors(router):
-                link.congestion += random.uniform(0, max_increase)
+                # Both directions share one sample in this undirected model.
+                if router < link.destination:
+                    increment = random.uniform(0, max_increase)
+                    link.congestion += increment
+                    self.topology.get_link(link.destination, router).congestion += increment
+        self.topology._sync_nx_weights()
 
     def apply_congestion_to_link(self, source: str, destination: str, value: float):
         """
