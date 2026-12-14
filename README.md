@@ -23,6 +23,8 @@ Dijkstra, A* and Bellman–Ford evaluate the same four-router graph at each step
 
 Try `python -m services.reroute_demo --penalty 3`. The route through B now costs 25 and stays cheaper. At a penalty of 4, both routes tie.
 
+Run `python -m services.reroute_demo --penalty 4` to see the tie. The path through B costs 22 + 4 and the path through C costs 26. The algorithms can return different next hops while agreeing on the optimal cost. After congestion clears, all three should return to B at cost 22. The [regression test](test_reroute_demo.py) checks both conditions.
+
 Each link contributes `delay + congestion + 1000 / bandwidth`. These are simulation scores. A* estimates remaining cost by multiplying the fewest possible hops by the cheapest link cost. A link can reduce the remaining hop count by at most one, so this estimate never exceeds the cost of the remaining trip.
 
 [Demo source](services/reroute_demo.py) · [Routing tests](test_reroute_demo.py) · [Architecture](docs/architecture.md)
