@@ -72,3 +72,14 @@ def test_reroute_and_recovery(penalty, via, cost):
 def test_bad_penalty(invalid):
     with pytest.raises(ValueError):
         experiment(invalid)
+
+
+def test_tied_routes_allow_either_optimal_path():
+    """At penalty 4 either route is valid, regardless of tie breaking."""
+    rows = experiment(4)
+    for result in rows["Congested"]:
+        assert result.cost == 26
+        assert result.path in (["A", "B", "D"], ["A", "C", "D"])
+    for result in rows["Recovered"]:
+        assert result.cost == 22
+        assert result.path == ["A", "B", "D"]
